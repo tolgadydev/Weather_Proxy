@@ -80,5 +80,5 @@ app.listen(port, () => {
 
 // 	                              index.js	                     health.test.js
 // Port	                   3000 (ya da .env'deki)	      0, yani rastgele boş bir port
-// Ne kadar açık kalır	         Sen durdurana kadar	        Test bitince kapanır
+// Ne kadar açık kalır	       Sen durdurana kadar	          Test bitince kapanır
 // Amacı	                     Gerçek kullanım	                 Otomatik kontrol
