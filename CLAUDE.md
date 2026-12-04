@@ -14,7 +14,7 @@ Proje aşama aşama ilerliyor. Her aşama test edilip çalışmadan bir sonrakin
 4. `AppError` sınıfı ve tek bir hata middleware'i ile hata yönetimi
 5. Cilalama: girdi kontrolü, loglama, hız sınırı, README
 
-Aşama 0 ve 1 tamamlandı. Çalışma şekli TDD: önce test yazılır, testin başarısız olduğu görülür, sonra testi geçirecek en kısa kod yazılır. Her aşamanın sonunda `/code-review` çalıştırılır.
+Aşama 0, 1 ve 2 tamamlandı. Aşama 2'de bilerek bırakılan eksik: `weatherApi.js` `res.ok`'u kontrol etmiyor, API hata verince 500 dönüyor. Bu Aşama 4'te çözülecek. Çalışma şekli TDD: önce test yazılır, testin başarısız olduğu görülür, sonra testi geçirecek en kısa kod yazılır. Her aşamanın sonunda `/code-review` çalıştırılır.
 
 ## Komutlar
 
