@@ -6,6 +6,8 @@ app.get('/health', (req, res) => {
   res.json({ status: 'ok' });
 });
 
+app.use('/weather', require('./routes/weather'));
+
 module.exports = app;
 
 
