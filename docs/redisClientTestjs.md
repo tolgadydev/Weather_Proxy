@@ -104,3 +104,30 @@ Test	          Sahte Redis ne yapıyor	                    Bizim fonksiyondan be
 1	           setEx çağrılarını deftere yazıyor	   Doğru anahtar, 600 sn ve yazıya çevrilmiş veri vermeli
 2	            get yazı döndürüyor (kayıt var)	             Yazıyı nesneye çevirip döndürmeli
 3	            get null döndürüyor (kayıt yok)                     	null döndürmeli
+
+
+
+
+
+erçek setEx sahte bir fonksiyonla değişiyor. setExMock ise o sahte fonksiyonun kumandası.
+
+Satırı üç parçaya bölelim:
+const setExMock = t.mock.method(client, 'setEx', async () => 'OK');
+//    ↑ 3                         ↑ 1               ↑ 2
+
+client, 'setEx': Değiştirilecek olan, client nesnesinin içindeki gerçek setEx, yani Redis'e kayıt yapan komut.
+async () => 'OK': Yerine konacak sahte fonksiyon. Hiçbir şey kaydetmiyor, sadece 'OK' diyor.
+setExMock: t.mock.method'un geri verdiği şey. Bu bir fonksiyon değil, sahte fonksiyonu izlemeye yarayan bir nesne. Kaç kere çağrıldığını ve hangi bilgilerle çağrıldığını bunun üzerinden okuyoruz.
+
+
+Satır çalışmadan önce ve sonra
+	                                   client.setEx                 	                           setExMock
+Satırdan önce	                       Gerçek Redis komutu	                                          Yok
+Satırdan sonra	                  Sahte fonksiyon ('OK' döndürüyor)	                     Sahte fonksiyonun defteri/kumandası
+Test bitince	                   Gerçek komut otomatik geri geliyor	                        Artık kullanılmıyor
+
+
+
+
+
+
