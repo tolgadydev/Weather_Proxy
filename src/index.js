@@ -1,7 +1,13 @@
 require('dotenv').config();
 const app = require('./app');
+const { client: redisClient } = require('./cache/redisClient');
 
 const port = process.env.PORT || 3000;
+
+redisClient
+  .connect()
+  .then(() => console.log('Redis bağlantısı kuruldu'))
+  .catch((err) => console.error('Redis\'e bağlanılamadı:', err.message));
 
 app.listen(port, () => {
   console.log(`Servis çalışıyor: http://localhost:${port}`);
