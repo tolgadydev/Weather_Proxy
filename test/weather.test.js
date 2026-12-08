@@ -60,3 +60,33 @@ test('GET /weather/:city, şehir adını küçük harfe çevirip cache anahtarı
   assert.strictEqual(getCacheMock.mock.callCount(), 1);
   assert.deepStrictEqual(getCacheMock.mock.calls[0].arguments, ['weather:istanbul']);
 });
+
+test('GET /weather/:city, geçersiz şehir adını cache\'e ve API\'ye gitmeden 400 ile reddeder', async (t) => {
+  const getCacheMock = t.mock.method(cache, 'getCache', async () => null);
+  t.mock.method(cache, 'setCache', async () => {});
+  const getWeatherMock = t.mock.method(weatherApi, 'getWeather', async () => fakeWeather);
+  const baseUrl = await startServer(t);
+
+  const invalidCities = ['123', '%20%20', 'a'.repeat(51), encodeURIComponent('ist<script>')];
+  for (const city of invalidCities) {
+    const res = await fetch(`${baseUrl}/weather/${city}`);
+
+    assert.strictEqual(res.status, 400, `"${city}" reddedilmeliydi`);
+    assert.deepStrictEqual(await res.json(), { error: 'Geçersiz şehir adı' });
+  }
+  assert.strictEqual(getCacheMock.mock.callCount(), 0);
+  assert.strictEqual(getWeatherMock.mock.callCount(), 0);
+});
+
+test('GET /weather/:city, geçerli şehir adlarını kabul eder', async (t) => {
+  t.mock.method(cache, 'getCache', async () => null);
+  t.mock.method(cache, 'setCache', async () => {});
+  t.mock.method(weatherApi, 'getWeather', async () => fakeWeather);
+  const baseUrl = await startServer(t);
+
+  for (const city of ['new york', 'paris,fr', 'şanlıurfa']) {
+    const res = await fetch(`${baseUrl}/weather/${encodeURIComponent(city)}`);
+
+    assert.strictEqual(res.status, 200, `"${city}" kabul edilmeliydi`);
+  }
+});

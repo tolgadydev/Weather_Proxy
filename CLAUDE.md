@@ -14,7 +14,9 @@ Proje aşama aşama ilerliyor. Her aşama test edilip çalışmadan bir sonrakin
 4. `AppError` sınıfı ve tek bir hata middleware'i ile hata yönetimi
 5. Cilalama: girdi kontrolü, loglama, hız sınırı, README
 
-Aşama 0, 1, 2, 3 ve 4 tamamlandı. Sırada Aşama 5 var.
+Tüm aşamalar (0-5) tamamlandı. Kullanım ve hata kodları için `README.md` dosyasına bak.
+
+`app.js`'teki middleware sırası önemli: önce `requestLogger` (her isteği görsün), sonra `/weather` için `rateLimiter` ve route (dakikada 60 istek), en sonda `errorHandler`. Şehir adı kontrolü route'ta yapılıyor ve cache'e bakılmadan önce 400 dönüyor. Logger her isteği `console.log` ile yazdığı için test çıktısında `# GET ...` satırları görünür. Bu normal.
 
 Hata yönetimi şöyle çalışıyor: `weatherApi.js` API hatalarını `AppError`'a çeviriyor (404 → 404, 401 → 502, diğerleri ve bağlantı hatası → 503, 5 sn zaman aşımı → 504). `middleware/errorHandler.js` bunları `{ error: mesaj }` olarak döndürüyor, beklenmeyen hatalarda ise 500 ve genel bir mesaj. `getCache` ve `setCache` Redis hatalarını yutuyor. İstemcide `disableOfflineQueue: true` var, Redis kapalıyken istekler beklemiyor ve API'den karşılanıyor. Şehir adında ülke kodu yoksa `weatherApi.js` sonuna `,tr` ekliyor. Bu ekleme cache anahtarını etkilemiyor.
 

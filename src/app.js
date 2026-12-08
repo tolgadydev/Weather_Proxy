@@ -2,11 +2,15 @@ const express = require('express');
 
 const app = express();
 
+// Logger en başta olmalı ki her isteği görsün
+app.use(require('./middleware/requestLogger'));
+
 app.get('/health', (req, res) => {
   res.json({ status: 'ok' });
 });
 
-app.use('/weather', require('./routes/weather'));
+// Hız sınırı sadece /weather için; /health serbest
+app.use('/weather', require('./middleware/rateLimiter'), require('./routes/weather'));
 
 // Hata yakalayıcı en sonda olmalı
 app.use(require('./middleware/errorHandler'));
