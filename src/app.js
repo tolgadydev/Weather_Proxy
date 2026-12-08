@@ -8,6 +8,9 @@ app.get('/health', (req, res) => {
 
 app.use('/weather', require('./routes/weather'));
 
+// Hata yakalayıcı en sonda olmalı
+app.use(require('./middleware/errorHandler'));
+
 module.exports = app;
 
 

@@ -28,3 +28,23 @@ test('getCache, kayıt yoksa null döner', async (t) => {
 
   assert.strictEqual(await getCache('weather:istanbul'), null);
 });
+
+test('getCache, Redis hata verirse çökmez, hatayı loglayıp null döner', async (t) => {
+  t.mock.method(client, 'get', async () => {
+    throw new Error('The client is closed');
+  });
+  const consoleErrorMock = t.mock.method(console, 'error', () => {});
+
+  assert.strictEqual(await getCache('weather:istanbul'), null);
+  assert.strictEqual(consoleErrorMock.mock.callCount(), 1);
+});
+
+test('setCache, Redis hata verirse çökmez, hatayı loglar', async (t) => {
+  t.mock.method(client, 'setEx', async () => {
+    throw new Error('The client is closed');
+  });
+  const consoleErrorMock = t.mock.method(console, 'error', () => {});
+
+  await assert.doesNotReject(setCache('weather:istanbul', { temperature: 18.5 }));
+  assert.strictEqual(consoleErrorMock.mock.callCount(), 1);
+});
